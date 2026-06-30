@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Felices 6 meses · Mi Chofi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,500&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBF4EF;
+    --ink:#43303A;
+    --ink-soft:#7A6068;
+    --rose:#D27E94;
+    --rose-deep:#B0556F;
+    --rose-eyebrow:#A4506A;
+    --gold:#C98A2E;
+    --gold-soft:#E3B778;
+    --plum:#3B2233;
+    --plum-deep:#271425;
+    --blush:#F6DCD9;
+    --serif:'Lora', Georgia, 'Times New Roman', serif;
+    --display:'Fraunces','Lora', Georgia, serif;
+    --hand:'Caveat','Segoe Script', cursive;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; height:100%; }
+  body{
+    font-family:var(--serif);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+
+  .stage{ position:relative; height:100%; }
+
+  /* ---------- Scene management ---------- */
+  .scene{
+    position:fixed;
+    inset:0;
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+    transition:opacity .9s ease, visibility .9s ease;
+  }
+  .scene.is-active{
+    opacity:1;
+    visibility:visible;
+    pointer-events:auto;
+  }
+
+  /* ---------- OPEN SCENE ---------- */
+  .scene--open{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    background:
+      radial-gradient(120% 80% at 50% -10%, #FFF6EE 0%, #FCE7DF 38%, #F6C9CF 72%, #EFB1C0 100%);
+  }
+  .open-content{
+    position:relative;
+    z-index:3;
+    text-align:center;
+    padding:24px;
+    animation:fadeUp 1.1s ease both;
+  }
+  .eyebrow{
+    font-family:var(--hand);
+    font-size:clamp(1.5rem, 5vw, 2.1rem);
+    color:var(--rose-eyebrow);
+    margin:0 0 .1em;
+    line-height:1;
+    transform:rotate(-3deg);
+  }
+  .celebrate{
+    font-family:var(--display);
+    font-style:italic;
+    font-weight:600;
+    font-size:clamp(2.8rem, 11vw, 5.6rem);
+    line-height:1.02;
+    margin:.05em 0 .25em;
+    color:var(--ink);
+    letter-spacing:-0.01em;
+  }
+  .celebrate .num{
+    color:var(--gold);
+    font-style:normal;
+    font-size:1.12em;
+    text-shadow:0 2px 0 rgba(255,255,255,.4);
+  }
+  .subline{
+    font-family:var(--serif);
+    font-style:italic;
+    font-size:clamp(1rem, 2.6vw, 1.25rem);
+    color:var(--ink-soft);
+    margin:0 0 1.9em;
+  }
+  .open-btn{
+    font-family:var(--serif);
+    font-size:clamp(1rem, 2.4vw, 1.15rem);
+    font-weight:600;
+    color:#fff;
+    background:var(--rose-deep);
+    border:none;
+    border-radius:999px;
+    padding:.85em 1.8em;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:.55em;
+    box-shadow:0 14px 30px -10px rgba(176,85,111,.7), inset 0 1px 0 rgba(255,255,255,.25);
+    transition:transform .25s ease, background .3s ease, box-shadow .3s ease;
+    animation:pulse 2.6s ease-in-out infinite;
+  }
+  .open-btn:hover{
+    background:#9C4761;
+    transform:translateY(-2px) scale(1.03);
+    box-shadow:0 18px 34px -10px rgba(176,85,111,.8);
+  }
+  .open-btn:focus-visible{
+    outline:3px solid var(--gold);
+    outline-offset:3px;
+  }
+  .open-btn__heart{
+    font-size:1.15em;
+    display:inline-block;
+    animation:beat 1.4s ease-in-out infinite;
+  }
+
+  /* ---------- Critters & ambient ---------- */
+  .critters, .ambient{
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    overflow:hidden;
+  }
+  .critters{ z-index:2; }
+  .ambient{ z-index:1; }
+
+  .critter{
+    position:absolute;
+    transform-origin:center;
+    animation:bob var(--d, 4s) ease-in-out infinite;
+    animation-delay:var(--delay, 0s);
+    filter:drop-shadow(0 8px 10px rgba(120,60,80,.18));
+  }
+  .critter svg{ display:block; width:100%; height:auto; }
+
+  .floatie{
+    position:absolute;
+    bottom:-40px;
+    animation:rise var(--d, 9s) linear infinite;
+    animation-delay:var(--delay, 0s);
+    opacity:0;
+    will-change:transform, opacity;
+  }
+  .floatie svg{ display:block; width:100%; height:auto; }
+
+  /* ---------- LETTER SCENE ---------- */
+  .scene--letter{
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    background:
+      radial-gradient(130% 95% at 50% 16%, #6E3A55 0%, #4A2840 36%, #321B30 74%, #251322 100%);
+  }
+  .ambient--dark .floatie{ filter:drop-shadow(0 0 6px rgba(227,183,120,.35)); }
+
+  .letter-wrap{
+    position:relative;
+    z-index:2;
+    min-height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:clamp(20px, 5vw, 64px) clamp(14px, 4vw, 40px);
+  }
+  .letter-wrap::before{
+    content:"";
+    position:absolute;
+    top:8%;
+    left:50%;
+    width:min(720px, 86%);
+    height:70%;
+    transform:translateX(-50%);
+    background:radial-gradient(closest-side, rgba(227,183,120,.28), rgba(227,183,120,0) 70%);
+    filter:blur(20px);
+    z-index:-1;
+    pointer-events:none;
+  }
+
+  .paper{
+    position:relative;
+    background:var(--paper);
+    background-image:radial-gradient(120% 60% at 50% 0%, #FFFDFB 0%, var(--paper) 60%);
+    width:100%;
+    max-width:660px;
+    margin:0 auto;
+    padding:clamp(30px, 5.5vw, 64px);
+    border-radius:16px;
+    box-shadow:
+      0 40px 90px -24px rgba(0,0,0,.6),
+      0 0 0 1px rgba(227,183,120,.28);
+    animation:paperIn 1s ease .15s both;
+  }
+
+  .paper__mark{
+    width:46px;
+    margin:0 auto clamp(14px, 3vw, 24px);
+    color:var(--rose);
+    opacity:.85;
+  }
+  .paper__mark svg{ display:block; width:100%; height:auto; }
+
+  .salutation{
+    font-family:var(--hand);
+    font-size:clamp(2.3rem, 7vw, 3.4rem);
+    line-height:1;
+    color:var(--rose-deep);
+    margin:0 0 .35em;
+  }
+
+  .letter-body .para{
+    font-family:var(--serif);
+    font-size:clamp(1.02rem, 1vw + .78rem, 1.18rem);
+    line-height:1.85;
+    color:var(--ink);
+    margin:0 0 1.3em;
+    text-wrap:pretty;
+  }
+
+  .closing-block{
+    margin-top:1.6em;
+    text-align:right;
+  }
+  .closing-block .heart-divider{
+    color:var(--rose);
+    opacity:.8;
+    margin-bottom:.2em;
+  }
+  .closing{
+    font-family:var(--hand);
+    font-size:clamp(1.9rem, 5.5vw, 2.7rem);
+    line-height:1;
+    color:var(--rose-deep);
+    margin:0;
+  }
+
+  /* reveal on scroll */
+  .reveal-on-scroll{
+    opacity:0;
+    transform:translateY(18px);
+    transition:opacity .85s ease, transform .85s ease;
+  }
+  .reveal-on-scroll.is-visible{
+    opacity:1;
+    transform:none;
+  }
+
+  /* back button + scroll hint */
+  .back-btn{
+    position:fixed;
+    top:18px;
+    left:18px;
+    z-index:5;
+    font-family:var(--serif);
+    font-size:.95rem;
+    color:#FBF4EF;
+    background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.22);
+    border-radius:999px;
+    padding:.5em 1.05em;
+    cursor:pointer;
+    backdrop-filter:blur(6px);
+    transition:background .25s ease, transform .25s ease;
+  }
+  .back-btn:hover{ background:rgba(255,255,255,.22); transform:translateY(-1px); }
+  .back-btn:focus-visible{ outline:3px solid var(--gold-soft); outline-offset:2px; }
+
+  .scroll-hint{
+    position:fixed;
+    bottom:20px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:5;
+    color:rgba(255,247,238,.75);
+    font-size:1.6rem;
+    line-height:1;
+    pointer-events:none;
+    animation:nudge 1.8s ease-in-out infinite;
+    transition:opacity .5s ease;
+  }
+  .scroll-hint.hide{ opacity:0; }
+
+  /* ---------- Keyframes ---------- */
+  @keyframes fadeUp{
+    from{ opacity:0; transform:translateY(26px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  @keyframes paperIn{
+    from{ opacity:0; transform:translateY(28px) scale(.985); }
+    to{ opacity:1; transform:translateY(0) scale(1); }
+  }
+  @keyframes bob{
+    0%,100%{ transform:translateY(0) rotate(-4deg); }
+    50%{ transform:translateY(-18px) rotate(4deg); }
+  }
+  @keyframes rise{
+    0%{ transform:translateY(0) scale(.7) rotate(0deg); opacity:0; }
+    12%{ opacity:var(--o, .7); }
+    88%{ opacity:var(--o, .7); }
+    100%{ transform:translateY(-96vh) scale(1) rotate(var(--spin, 20deg)); opacity:0; }
+  }
+  @keyframes pulse{
+    0%,100%{ box-shadow:0 14px 30px -10px rgba(176,85,111,.7), inset 0 1px 0 rgba(255,255,255,.25); }
+    50%{ box-shadow:0 14px 38px -8px rgba(176,85,111,.95), inset 0 1px 0 rgba(255,255,255,.25); }
+  }
+  @keyframes beat{
+    0%,100%{ transform:scale(1); }
+    25%{ transform:scale(1.22); }
+    40%{ transform:scale(1); }
+  }
+  @keyframes nudge{
+    0%,100%{ transform:translateX(-50%) translateY(0); }
+    50%{ transform:translateX(-50%) translateY(6px); }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+    .reveal-on-scroll{ opacity:1 !important; transform:none !important; }
+    .critter, .floatie, .scroll-hint{ animation:none !important; }
+    .floatie{ display:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- ===== OPEN SCENE ===== -->
+  <section id="sceneOpen" class="scene scene--open is-active" aria-label="Felicitación de aniversario">
+    <div class="ambient" id="ambientOpen" aria-hidden="true"></div>
+    <div class="critters" id="critters" aria-hidden="true"></div>
+    <div class="open-content">
+      <p class="eyebrow">para mi Chofi</p>
+      <h1 class="celebrate">Felices <span class="num">6</span> meses</h1>
+      <p class="subline">medio año eligiéndote, y los que faltan</p>
+      <button class="open-btn" id="openBtn" type="button">
+        <span class="open-btn__heart" aria-hidden="true">♥</span>
+        Abrir mi carta
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== LETTER SCENE ===== -->
+  <section id="sceneLetter" class="scene scene--letter" aria-label="Carta de amor" tabindex="-1">
+    <div class="ambient ambient--dark" id="ambientLetter" aria-hidden="true"></div>
+    <button class="back-btn" id="backBtn" type="button">↩ volver</button>
+
+    <div class="letter-wrap">
+      <article class="paper" id="paper">
+        <div class="paper__mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="20" cy="26" rx="9" ry="7.5" fill="currentColor"/>
+            <ellipse cx="8.5" cy="15.5" rx="3.4" ry="4.6" fill="currentColor"/>
+            <ellipse cx="16" cy="10.5" rx="3.4" ry="4.8" fill="currentColor"/>
+            <ellipse cx="24" cy="10.5" rx="3.4" ry="4.8" fill="currentColor"/>
+            <ellipse cx="31.5" cy="15.5" rx="3.4" ry="4.6" fill="currentColor"/>
+          </svg>
+        </div>
+
+        <p class="salutation reveal-on-scroll">Mi Chofi,</p>
+
+        <div class="letter-body">
+          <p class="para reveal-on-scroll">Te escribo seguro del amor que te tengo y con el pensamiento algo lúcido, que es cuando los pensamientos por fin se me ordenan. De día todo es ruido y prisa, pero cuando el mundo se calla, como se callaba en mi cabeza, siempre termino en el mismo lugar y eso es mi Chofi. Hoy quiero contarte lo que pienso cuando pienso en nosotros, porque hay cosas que uno siente todo el tiempo y que en mi pobre capacidad para expresar lo que siento, lo hago escribiéndote.</p>
+
+          <p class="para reveal-on-scroll">Aquí en mi cuarto, donde no se oye más que el viento, me daba por pensar en todo el bien que un amor como el nuestro le puede hacer al mundo. Vivimos en tiempos que enseñan a cuidarse de todo. Porque vivimos en incertidumbre y en peligro. Y yo creo que justo por eso querernos bien, sin reservas, es lo mejor que podemos hacer. Lo que tú y yo construimos no se queda entre dos. Se nota en cómo nos hemos tratado en estos meses, en la calma con la que caminamos, en las ganas de hacer las cosas mejor. Quiero creer que amarte es también mi manera de echarle algo de bien a un mundo que anda escaso de eso.</p>
+
+          <p class="para reveal-on-scroll">Pero más que nada quiero que entiendas qué clase de amor es el que te doy. Hace poco leí a Žižek, y dice algo que sentí lógico y es que el amor de verdad no es querer una versión perfecta del otro, esa que uno se inventa al principio, sino querer a la persona real, con todo y sus fallas. Que uno no ama a pesar de los defectos, sino que termina queriendo también los defectos, porque son parte de quien amas. Por eso quiero que lo tengas grabado en tu corazón, yo no te quiero solo en tus días buenos. Te quiero en los días en que ni tú te soportas, cuando andas de mal humor, cuando estás cansada o sientes que la vida ya no se puede sostener. Esos días también eres tú, y a esa también la amo. Mi amor no es de los que se van cuando llega lo difícil; es de los que se quedan justo ahí, para sostenerte. Pase lo que pase, mi amor te va a acompañar.</p>
+
+          <p class="para reveal-on-scroll">Y luego está el tiempo, que es lo que más me pone a pensar. Badiou decía que el amor empieza por un encuentro, algo que pudo no pasar nunca (como tu mensaje después de tanto tiempo), y que se vuelve para siempre no por suerte, sino porque uno decide sostenerlo cada día. Por eso te lo digo así mi amor. Yo no te elegí una sola vez. Te elijo cada mañana, y en esa repetición lo que fue casualidad se va volviendo destino. Y Spinoza decía que la eternidad no es el tiempo que no se acaba, sino una forma de mirar. Yo a ti te miro así, como si no hubiera reloj. Sé que los años nos van a cambiar a los dos, que nada de lo que tiene cuerpo se queda igual y aun así hay algo en quererte que no envejecerá, algo que el tiempo no puede gastar.</p>
+
+          <p class="para reveal-on-scroll">Quizás todo esto importa precisamente porque no somos eternos. A los dos se nos va a acabar el tiempo, esa es la única certeza que tenemos. Pero es ahí donde el amor deja de ser un problema y se vuelve la respuesta. Saber que las horas se cuentan no me asusta cuando son horas contigo, me dan ganas de no perder ni una. Y si pudiera pedir algo, sería llegar a mi último día y poder decir que amé de verdad, que ese amor tuvo tu nombre, y que mientras tuve tiempo lo gasté en quererte bien.</p>
+
+          <p class="para reveal-on-scroll">No dudes nunca de que mi amor por ti no se va a acabar, porque no lo hará. Aquí estoy, en el silencio de la noche, pensando en ti y en cómo hacerte feliz. Y no te lo voy a dejar de repetir.</p>
+        </div>
+
+        <div class="closing-block reveal-on-scroll">
+          <div class="heart-divider" aria-hidden="true">
+            <svg width="26" height="24" viewBox="0 0 24 24" style="display:inline-block" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 21C12 21 3 14.5 3 8.3C3 4.8 5.8 3 8.4 4.6C10 5.6 11.3 7 12 8.3C12.7 7 14 5.6 15.6 4.6C18.2 3 21 4.8 21 8.3C21 14.5 12 21 12 21Z" fill="currentColor"/>
+            </svg>
+          </div>
+          <p class="closing">Tuyo, siempre.</p>
+        </div>
+      </article>
+    </div>
+
+    <div class="scroll-hint" id="scrollHint" aria-hidden="true">↓</div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- SVG builders ---------- */
+  function catSVG(fur, inner, blush){
+    return '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">'
+      + '<polygon points="28,16 19,54 56,42" fill="'+fur+'"/>'
+      + '<polygon points="92,16 101,54 64,42" fill="'+fur+'"/>'
+      + '<polygon points="31,27 26,48 47,42" fill="'+inner+'"/>'
+      + '<polygon points="89,27 94,48 73,42" fill="'+inner+'"/>'
+      + '<ellipse cx="60" cy="72" rx="41" ry="37" fill="'+fur+'"/>'
+      + '<ellipse cx="40" cy="78" rx="7" ry="4" fill="'+blush+'" opacity="0.55"/>'
+      + '<ellipse cx="80" cy="78" rx="7" ry="4" fill="'+blush+'" opacity="0.55"/>'
+      + '<ellipse cx="46" cy="68" rx="5.6" ry="7.4" fill="#3A2A2E"/>'
+      + '<ellipse cx="74" cy="68" rx="5.6" ry="7.4" fill="#3A2A2E"/>'
+      + '<circle cx="48" cy="65" r="2" fill="#fff"/>'
+      + '<circle cx="76" cy="65" r="2" fill="#fff"/>'
+      + '<polygon points="55,78 65,78 60,84" fill="#E0859B"/>'
+      + '<path d="M60 84 q-6 6 -11 2" stroke="#5A4248" stroke-width="2" fill="none" stroke-linecap="round"/>'
+      + '<path d="M60 84 q6 6 11 2" stroke="#5A4248" stroke-width="2" fill="none" stroke-linecap="round"/>'
+      + '<path d="M30 72 L8 67 M30 78 L8 80" stroke="#C79AA6" stroke-width="1.6" stroke-linecap="round"/>'
+      + '<path d="M90 72 L112 67 M90 78 L112 80" stroke="#C79AA6" stroke-width="1.6" stroke-linecap="round"/>'
+      + '</svg>';
+  }
+  function dogSVG(fur, ear, muzzle, blush){
+    return '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">'
+      + '<ellipse cx="26" cy="64" rx="15" ry="29" fill="'+ear+'" transform="rotate(-12 26 64)"/>'
+      + '<ellipse cx="94" cy="64" rx="15" ry="29" fill="'+ear+'" transform="rotate(12 94 64)"/>'
+      + '<ellipse cx="60" cy="64" rx="39" ry="37" fill="'+fur+'"/>'
+      + '<ellipse cx="60" cy="84" rx="23" ry="17" fill="'+muzzle+'"/>'
+      + '<ellipse cx="42" cy="78" rx="6.5" ry="3.6" fill="'+blush+'" opacity="0.5"/>'
+      + '<ellipse cx="78" cy="78" rx="6.5" ry="3.6" fill="'+blush+'" opacity="0.5"/>'
+      + '<ellipse cx="47" cy="60" rx="5.2" ry="6.6" fill="#3A2A2E"/>'
+      + '<ellipse cx="73" cy="60" rx="5.2" ry="6.6" fill="#3A2A2E"/>'
+      + '<circle cx="49" cy="57" r="1.9" fill="#fff"/>'
+      + '<circle cx="75" cy="57" r="1.9" fill="#fff"/>'
+      + '<ellipse cx="60" cy="78" rx="7.5" ry="5.4" fill="#3A2A2E"/>'
+      + '<circle cx="57.5" cy="76" r="1.8" fill="#fff" opacity="0.8"/>'
+      + '<path d="M60 83 v6" stroke="#5A4248" stroke-width="2" stroke-linecap="round"/>'
+      + '<path d="M60 89 q-7 5 -12 0 M60 89 q7 5 12 0" stroke="#5A4248" stroke-width="2" fill="none" stroke-linecap="round"/>'
+      + '<path d="M55 92 q5 9 10 0 Z" fill="#E58AA0"/>'
+      + '</svg>';
+  }
+  function heartSVG(color){
+    return '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 21C12 21 3 14.5 3 8.3C3 4.8 5.8 3 8.4 4.6C10 5.6 11.3 7 12 8.3C12.7 7 14 5.6 15.6 4.6C18.2 3 21 4.8 21 8.3C21 14.5 12 21 12 21Z" fill="'+color+'"/></svg>';
+  }
+  function pawSVG(color){
+    return '<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">'
+      + '<ellipse cx="20" cy="26" rx="9" ry="7.5" fill="'+color+'"/>'
+      + '<ellipse cx="8.5" cy="15.5" rx="3.2" ry="4.4" fill="'+color+'"/>'
+      + '<ellipse cx="16" cy="10.5" rx="3.2" ry="4.6" fill="'+color+'"/>'
+      + '<ellipse cx="24" cy="10.5" rx="3.2" ry="4.6" fill="'+color+'"/>'
+      + '<ellipse cx="31.5" cy="15.5" rx="3.2" ry="4.4" fill="'+color+'"/>'
+      + '</svg>';
+  }
+
+  /* ---------- Place the big critters in the open scene ---------- */
+  var crittersHost = document.getElementById('critters');
+  var critterDefs = [
+    { type:'cat', x:'8%',  y:'16%', size:96,  d:'4.6s',  delay:'0s',   fur:'#9A8C86', inner:'#F2C6CE', blush:'#F4A9B8' },
+    { type:'dog', x:'82%', y:'14%', size:104, d:'5.2s',  delay:'.4s',  fur:'#E0B07A', ear:'#C68F55', muzzle:'#F6E2C4', blush:'#EFA89B' },
+    { type:'cat', x:'86%', y:'62%', size:88,  d:'4.2s',  delay:'.9s',  fur:'#E8A06B', inner:'#FBD8C0', blush:'#F4A9B8' },
+    { type:'dog', x:'6%',  y:'64%', size:92,  d:'5.6s',  delay:'.2s',  fur:'#A9876B', ear:'#8C6A50', muzzle:'#EBD8C2', blush:'#EFA89B' },
+    { type:'cat', x:'20%', y:'82%', size:74,  d:'4.9s',  delay:'1.2s', fur:'#5E5650', inner:'#F2C6CE', blush:'#F4A9B8' },
+    { type:'dog', x:'72%', y:'82%', size:80,  d:'5.0s',  delay:'.7s',  fur:'#F0D7B0', ear:'#D8B486', muzzle:'#FBEFD8', blush:'#EFA89B' }
+  ];
+  critterDefs.forEach(function(c){
+    var wrap = document.createElement('div');
+    wrap.className = 'critter';
+    wrap.style.left = c.x;
+    wrap.style.top = c.y;
+    wrap.style.width = c.size + 'px';
+    wrap.style.setProperty('--d', c.d);
+    wrap.style.setProperty('--delay', c.delay);
+    wrap.innerHTML = (c.type === 'cat')
+      ? catSVG(c.fur, c.inner, c.blush)
+      : dogSVG(c.fur, c.ear, c.muzzle, c.blush);
+    crittersHost.appendChild(wrap);
+  });
+
+  /* ---------- Ambient floating hearts & paws ---------- */
+  function spawnAmbient(host, palette, count){
+    if (reduceMotion) return;
+    for (var i = 0; i < count; i++){
+      var el = document.createElement('div');
+      el.className = 'floatie';
+      var size = 12 + Math.random() * 22;
+      var color = palette[Math.floor(Math.random() * palette.length)];
+      el.style.left = (Math.random() * 96) + '%';
+      el.style.width = size + 'px';
+      el.style.setProperty('--d', (8 + Math.random() * 8).toFixed(1) + 's');
+      el.style.setProperty('--delay', (Math.random() * 10).toFixed(1) + 's');
+      el.style.setProperty('--o', (0.45 + Math.random() * 0.4).toFixed(2));
+      el.style.setProperty('--spin', (Math.random() * 60 - 30).toFixed(0) + 'deg');
+      el.innerHTML = (Math.random() < 0.6) ? heartSVG(color) : pawSVG(color);
+      host.appendChild(el);
+    }
+  }
+  spawnAmbient(document.getElementById('ambientOpen'),
+    ['#E58AA0', '#F4B8C4', '#C98A2E', '#ffffff'], 16);
+
+  /* ---------- Scene transitions ---------- */
+  var sceneOpen   = document.getElementById('sceneOpen');
+  var sceneLetter = document.getElementById('sceneLetter');
+  var openBtn     = document.getElementById('openBtn');
+  var backBtn     = document.getElementById('backBtn');
+  var ambientLetter = document.getElementById('ambientLetter');
+  var letterAmbientSpawned = false;
+  var observer = null;
+
+  function revealLetter(){
+    var nodes = sceneLetter.querySelectorAll('.reveal-on-scroll');
+    if (reduceMotion){
+      nodes.forEach(function(n){ n.classList.add('is-visible'); });
+      return;
+    }
+    if (!observer){
+      observer = new IntersectionObserver(function(entries){
+        entries.forEach(function(entry){
+          if (entry.isIntersecting){
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { root: sceneLetter, threshold: 0.12 });
+    }
+    nodes.forEach(function(n){ observer.observe(n); });
+  }
+
+  function showLetter(){
+    sceneOpen.classList.remove('is-active');
+    sceneLetter.classList.add('is-active');
+    sceneLetter.scrollTop = 0;
+    if (!letterAmbientSpawned){
+      spawnAmbient(ambientLetter, ['#E58AA0', '#F4B8C4', '#E3B778', '#F7DCB0'], 18);
+      letterAmbientSpawned = true;
+    }
+    // delay reveal slightly so the crossfade can begin
+    setTimeout(revealLetter, 350);
+    setTimeout(function(){ sceneLetter.focus(); }, 950);
+  }
+
+  function showOpen(){
+    sceneLetter.classList.remove('is-active');
+    sceneOpen.classList.add('is-active');
+    setTimeout(function(){ openBtn.focus(); }, 950);
+  }
+
+  openBtn.addEventListener('click', showLetter);
+  backBtn.addEventListener('click', showOpen);
+
+  /* ---------- Scroll hint fade ---------- */
+  var scrollHint = document.getElementById('scrollHint');
+  sceneLetter.addEventListener('scroll', function(){
+    if (sceneLetter.scrollTop > 40){ scrollHint.classList.add('hide'); }
+  });
+  // hide the hint after a while regardless
+  setTimeout(function(){ scrollHint.classList.add('hide'); }, 9000);
+})();
+</script>
+</body>
+</html>
